@@ -5,7 +5,8 @@ from openai import OpenAI
 # --- 1. Initialize OpenAI Client ---
 try:
     # client = OpenAI(api_key=userdata.get('OPENAI_APIKEY'))
-    client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+    # client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+    client = OpenAI(api_key=os.environ.get('OPENAI_APIKEY'))
 except Exception as e:
     print(f"Error initializing OpenAI client: {e}")
     print("Please ensure your OPENAI_API_KEY is set in your environment variables.")

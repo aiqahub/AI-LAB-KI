@@ -1,10 +1,12 @@
 import os
 import json
+from dotenv import load_dotenv
 from openai import OpenAI
 
-
-client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
-
+load_dotenv()
+# client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+client = OpenAI(api_key=os.environ.get('OPENAI_APIKEY'))
+    
 
 # --- Already implement tool 1: Check Health ---
 def get_server_health(server_id: str) -> str:
@@ -227,6 +229,23 @@ def run_it_agent(user_issue: str):
 
 
 # Scenario A: Should trigger a restart (CPU is 98%)
-run_it_agent("The payment-server-01 is extremely slow and timing out.")    
+run_it_agent("The payment-server-01 is extremely slow and timing out.")
+
 # Scenario B: Should trigger an escalation (DB is healthy but logs might be weird)
-# run_it_agent("Something is wrong with db-node-02")
+run_it_agent("Something is wrong with db-node-02")
+
+# Scenario C: The High Memory Case (auth-service-03)
+# Agent should see Memory 95% + OutOfMemoryError logs -> Restart
+run_it_agent("Users are reporting login failures on auth-service-03.")
+
+print("\n" + "="*50 + "\n")
+
+# Scenario D: The Dependency Failure (search-index-09)
+# Agent should see healthy CPU but "Connection Refused" logs -> Escalate
+run_it_agent("Search isn't working. Can you check search-index-09?")
+
+print("\n" + "="*50 + "\n")
+
+# Scenario E: The Healthy Server (frontend-node-04)
+# Agent should see normal stats and 200 OK logs -> Do nothing / Report healthy
+run_it_agent("Check frontend-node-04 just to be safe.")
