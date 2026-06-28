@@ -91,9 +91,9 @@ def restart_service(server_id: str) -> str:
     2. Return a JSON string confirming the restart was successful.
        Example return: '{"status": "success", "message": "Server restarted successfully"}'
     """
-    log_message = f"-> TOOL: Restarting service for server: {server_id}"
-    print(log_message)
-    return json.dumps({"status": "success", "message": "Server restarted successfully"})
+    result = {"server_id": server_id, "status": "success", "message": f"Server {server_id} restarted successfully"}
+    print(f"-> TOOL: Restarting service for {server_id}...")
+    return json.dumps(result)
 
 # --- TASK 2: Implement the Escalation Tool ---
 def escalate_to_engineer(summary: str) -> str:
@@ -105,7 +105,7 @@ def escalate_to_engineer(summary: str) -> str:
     # [WRITE YOUR CODE HERE]
     log_message = f"-> TOOL: Escalating to human with summary: {summary}"
     print(log_message)
-    return json.dumps({"status": "success", "message": "Ticket created for engineer."})
+    return json.dumps({"status": "escalated", "ticket_id": "TICKET-001", "assigned_to": "On duty engineer."})
 
 # Map functions for the agent execution loop
 AVAILABLE_FUNCTIONS = {
@@ -171,7 +171,7 @@ tools_schema = [
                 "type": "object",
                 "properties": {
                      # ### TODO: Define the 'summary' parameter (type string)
-                    "summary": {"type": "string", "description": "A brief summary of the issue to escalate."}
+                    "summary": {"type": "string", "description": "A brief summary of the issue (health check results or error logs) and why to escalate."}
                 },
                 "required": ["summary"]
             }
@@ -231,8 +231,12 @@ def run_it_agent(user_issue: str):
 # Scenario A: Should trigger a restart (CPU is 98%)
 run_it_agent("The payment-server-01 is extremely slow and timing out.")
 
+print("\n" + "="*50 + "\n")
+
 # Scenario B: Should trigger an escalation (DB is healthy but logs might be weird)
 run_it_agent("Something is wrong with db-node-02")
+
+print("\n" + "="*50 + "\n")
 
 # Scenario C: The High Memory Case (auth-service-03)
 # Agent should see Memory 95% + OutOfMemoryError logs -> Restart
